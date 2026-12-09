@@ -1,0 +1,26 @@
+<UserControl x:Class="Altar.Pages.ProxiesPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="Proxies" Style="{StaticResource PageTitle}"/>
+        <TextBlock DockPanel.Dock="Top" Style="{StaticResource Muted}" Margin="0,0,0,10"
+                   Text="Each proxy is a local gost relay. Its login to the real proxy lives in the relay, not in Altar."/>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
+            <Button Content="Add Proxy" Style="{StaticResource PrimaryButton}" Click="Add_Click"/>
+            <Button x:Name="EditButton" Content="Edit" Click="Edit_Click"/>
+            <Button x:Name="DeleteButton" Content="Delete" Style="{StaticResource DangerButton}" Click="Delete_Click"/>
+        </StackPanel>
+        <TextBlock x:Name="EmptyText" DockPanel.Dock="Top" Style="{StaticResource Muted}" Text="No proxies yet."/>
+        <ListBox x:Name="List" SelectionChanged="List_SelectionChanged" MouseDoubleClick="List_MouseDoubleClick">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" MinWidth="140"/>
+                        <TextBlock Text="{Binding Port, StringFormat=127.0.0.1:{0}}" Foreground="{StaticResource FgMuted}" MinWidth="130"/>
+                        <TextBlock Text="{Binding StartFilePath}" Foreground="{StaticResource FgMuted}" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </DockPanel>
+</UserControl>

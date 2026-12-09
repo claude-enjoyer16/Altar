@@ -1,0 +1,156 @@
+<UserControl x:Class="Altar.Pages.QuickLaunchPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <Style x:Key="RowButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource FgMuted}"/>
+            <Setter Property="Padding" Value="7,2"/>
+            <Setter Property="Margin" Value="2,0,0,0"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+        <Style x:Key="Section" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource FgMuted}"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="2,14,0,6"/>
+        </Style>
+        <Style x:Key="HotbarTile" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource Fg}"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{StaticResource BgSidebar}" CornerRadius="6" Padding="10,6"
+                                Width="150" Height="48">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource BgSelected}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource BgHover}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="Quick launch" Style="{StaticResource PageTitle}"/>
+
+        <ScrollViewer x:Name="HotbarScroll" DockPanel.Dock="Top" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled"
+                      PreviewMouseWheel="Hotbar_Wheel">
+            <StackPanel Orientation="Horizontal">
+                <ItemsControl x:Name="Hotbar">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Style="{StaticResource HotbarTile}" Tag="{Binding}" Click="Tile_Click"
+                                    MouseRightButtonUp="Tile_RightClick" ToolTip="{Binding Tip}">
+                                <DockPanel>
+                                    <Ellipse DockPanel.Dock="Right" Width="8" Height="8" Fill="{Binding Dot}"
+                                             VerticalAlignment="Top" Margin="6,4,0,0"/>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Account}" FontWeight="SemiBold" Foreground="{Binding AccountBrush}"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding Details}" Foreground="{StaticResource FgMuted}" FontSize="12"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Content="+" Width="48" Height="48" FontSize="18" Margin="0"
+                        Click="AddHotbar_Click" ToolTip="Add a hotbar button: account + profile + proxy" AutomationProperties.Name="Add to hotbar"/>
+            </StackPanel>
+        </ScrollViewer>
+        <TextBlock x:Name="HotbarEmpty" DockPanel.Dock="Top" Style="{StaticResource Muted}" Margin="2,6,0,0"
+                   Text="Add hotbar buttons with +: each one starts one account with a profile and proxy, like a one-slot launcher."/>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Grid.IsSharedSizeScope="True">
+                <TextBlock x:Name="HotbarRunningHeader" Text="FROM THE HOTBAR" Style="{StaticResource Section}"/>
+                <ItemsControl x:Name="HotbarRunning">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="{StaticResource BgSidebar}" CornerRadius="6" Padding="10,5" Margin="0,0,0,5"
+                                    Tag="{Binding}" MouseRightButtonUp="Row_RightClick">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="14"/>
+                                        <ColumnDefinition Width="2*" MinWidth="110"/>
+                                        <ColumnDefinition Width="3*"/>
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="Buttons"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Ellipse Width="9" Height="9" Fill="{Binding Dot}" VerticalAlignment="Center"/>
+                                    <StackPanel Grid.Column="1" Margin="4,0,8,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Account}" FontWeight="SemiBold" Foreground="{Binding AccountBrush}"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding Details}" Foreground="{StaticResource FgMuted}" FontSize="12"
+                                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding Details}"/>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2" Text="{Binding State}" Foreground="{Binding StateBrush}"
+                                               VerticalAlignment="Center" TextWrapping="Wrap" MaxHeight="36"
+                                               TextTrimming="CharacterEllipsis" ToolTip="{Binding State}"/>
+                                    <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                        <Button Content="Relaunch" Style="{StaticResource RowButton}" Tag="{Binding}"
+                                                Foreground="White" Visibility="{Binding RelaunchVisibility}" Click="Relaunch_Click"
+                                                ToolTip="{Binding RelaunchTip}"/>
+                                        <Button Content="Center" Style="{StaticResource RowButton}" Tag="{Binding}"
+                                                Visibility="{Binding CenterVisibility}" Click="Center_Click"
+                                                ToolTip="Bring to center: front, middle of the main monitor, visible size"/>
+                                        <Button Content="✕" Style="{StaticResource RowButton}" Tag="{Binding}"
+                                                Visibility="{Binding XVisibility}" IsEnabled="{Binding CanX}"
+                                                ToolTip="{Binding XTip}" Click="X_Click"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <TextBlock Text="OTHER RUNELITES" Style="{StaticResource Section}"/>
+                <TextBlock x:Name="OthersEmpty" Style="{StaticResource Muted}" Margin="2,0,0,0"
+                           Text="None. RuneLites not started by a launcher or the hotbar show here: Accounts → Launch, or ones you open yourself."/>
+                <ItemsControl x:Name="Others">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="{StaticResource BgSidebar}" CornerRadius="6" Padding="10,5" Margin="0,0,0,5"
+                                    Tag="{Binding}" MouseRightButtonUp="Other_RightClick">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="14"/>
+                                        <ColumnDefinition Width="2*" MinWidth="110"/>
+                                        <ColumnDefinition Width="3*"/>
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="Buttons"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Ellipse Width="9" Height="9" Fill="{Binding Dot}" VerticalAlignment="Center"/>
+                                    <StackPanel Grid.Column="1" Margin="4,0,8,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding Details}" Foreground="{StaticResource FgMuted}" FontSize="12"
+                                                   TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2" Text="{Binding State}" Foreground="{Binding StateBrush}" VerticalAlignment="Center"/>
+                                    <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                        <Button Content="Center" Style="{StaticResource RowButton}" Tag="{Binding}" Click="OtherCenter_Click"
+                                                ToolTip="Bring to center: front, middle of the main monitor, visible size"/>
+                                        <Button Content="✕" Style="{StaticResource RowButton}" Tag="{Binding}" Click="OtherX_Click"
+                                                ToolTip="Ask it to close, like its own X (never force-closed: Altar didn't start it)"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

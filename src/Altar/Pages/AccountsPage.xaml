@@ -1,0 +1,28 @@
+<UserControl x:Class="Altar.Pages.AccountsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="Accounts" Style="{StaticResource PageTitle}"/>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
+            <Button Content="Add Account" Style="{StaticResource PrimaryButton}" Click="Add_Click"/>
+            <Button x:Name="EditButton" Content="Edit" Click="Edit_Click"/>
+            <Button x:Name="LaunchButton" Content="Launch" Click="Launch_Click"
+                    ToolTip="Quick launch: this account's login, no profile, no proxy"/>
+            <Button x:Name="DeleteButton" Content="Delete" Style="{StaticResource DangerButton}" Click="Delete_Click"/>
+            <Button x:Name="UpButton" Content="↑" Margin="12,0,6,0" Click="Up_Click" ToolTip="Move up"/>
+            <Button x:Name="DownButton" Content="↓" Click="Down_Click" ToolTip="Move down"/>
+        </StackPanel>
+        <TextBlock x:Name="EmptyText" DockPanel.Dock="Top" Style="{StaticResource Muted}"
+                   Text="No accounts yet. Add one with its JX_ values."/>
+        <ListBox x:Name="List" SelectionChanged="List_SelectionChanged" MouseDoubleClick="List_MouseDoubleClick">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" MinWidth="160"/>
+                        <TextBlock Text="{Binding CharacterId}" Foreground="{StaticResource FgMuted}"/>
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </DockPanel>
+</UserControl>

@@ -1,0 +1,18 @@
+<Window x:Class="Altar.Pages.CopiesDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Profile copies" Width="440" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{StaticResource BgMain}" FontFamily="Segoe UI" FontSize="13">
+    <StackPanel Margin="20">
+        <TextBlock x:Name="Heading" Style="{StaticResource PageTitle}"/>
+        <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,12"
+                   Text="Every slot added gets its own copy of this profile, named &quot;Launcher - account&quot;. Copies live in Altar's own RuneLite folder, so they don't appear in your normal RuneLite profile list. Removing a slot deletes its copy."/>
+        <ComboBox x:Name="SourceBox" DisplayMemberPath="Label"/>
+        <TextBlock x:Name="Error" Foreground="{StaticResource Danger}" Margin="0,8,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="Cancel" IsCancel="True"/>
+            <Button Content="Save" Style="{StaticResource PrimaryButton}" IsDefault="True" Click="Save_Click" Margin="0"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

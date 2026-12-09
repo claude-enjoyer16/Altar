@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Altar.Core/Altar.Core.csproj" />
+    <Project Path="src/Altar/Altar.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Altar.Tests/Altar.Tests.csproj" />
+  </Folder>
+</Solution>

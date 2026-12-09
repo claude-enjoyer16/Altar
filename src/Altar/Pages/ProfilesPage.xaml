@@ -1,0 +1,16 @@
+<UserControl x:Class="Altar.Pages.ProfilesPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="Profiles" Style="{StaticResource PageTitle}"/>
+        <TextBlock DockPanel.Dock="Top" Style="{StaticResource Muted}" Margin="0,0,0,10"
+                   Text="Pick from your existing RuneLite profiles."/>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
+            <ComboBox x:Name="RuneLiteNames" Width="220" Margin="0,0,6,0"/>
+            <Button x:Name="AddButton" Content="Add" Style="{StaticResource PrimaryButton}" Click="Add_Click"/>
+            <Button x:Name="DeleteButton" Content="Delete" Style="{StaticResource DangerButton}" Click="Delete_Click"/>
+        </StackPanel>
+        <TextBlock x:Name="Info" DockPanel.Dock="Top" Style="{StaticResource Muted}" Margin="0,0,0,8"/>
+        <ListBox x:Name="List" DisplayMemberPath="Name" SelectionChanged="List_SelectionChanged"/>
+    </DockPanel>
+</UserControl>

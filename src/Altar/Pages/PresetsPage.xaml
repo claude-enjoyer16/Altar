@@ -1,0 +1,25 @@
+<UserControl x:Class="Altar.Pages.PresetsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="Window presets" Style="{StaticResource PageTitle}"/>
+        <TextBlock DockPanel.Dock="Top" Style="{StaticResource Muted}" Margin="0,0,0,10"
+                   Text="Named window sizes, optionally with a position. Pick one for a hotbar button or launcher slot (in its editor) to set where it opens; after that, wherever you leave the window is remembered as usual. Right-click a running client to apply one now."/>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
+            <Button Content="Add preset" Style="{StaticResource PrimaryButton}" Click="Add_Click"/>
+            <Button x:Name="EditButton" Content="Edit" Click="Edit_Click"/>
+            <Button x:Name="DeleteButton" Content="Delete" Style="{StaticResource DangerButton}" Click="Delete_Click"/>
+        </StackPanel>
+        <TextBlock x:Name="EmptyText" DockPanel.Dock="Top" Style="{StaticResource Muted}" Text="No presets yet."/>
+        <ListBox x:Name="List" SelectionChanged="List_SelectionChanged" MouseDoubleClick="List_MouseDoubleClick">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" MinWidth="160"/>
+                        <TextBlock Text="{Binding Summary}" Foreground="{StaticResource FgMuted}"/>
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </DockPanel>
+</UserControl>

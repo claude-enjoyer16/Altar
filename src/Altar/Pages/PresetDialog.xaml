@@ -1,0 +1,65 @@
+<Window x:Class="Altar.Pages.PresetDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Window preset" Width="440" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{StaticResource BgMain}" FontFamily="Segoe UI" FontSize="13">
+    <StackPanel Margin="20">
+        <TextBlock x:Name="Heading" Style="{StaticResource PageTitle}"/>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="80"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/>
+            </Grid.RowDefinitions>
+            <Grid.Resources>
+                <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                    <Setter Property="VerticalAlignment" Value="Center"/>
+                    <Setter Property="Margin" Value="0,0,8,0"/>
+                </Style>
+                <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                    <Setter Property="Width" Value="80"/>
+                    <Setter Property="Margin" Value="0,0,8,0"/>
+                </Style>
+            </Grid.Resources>
+
+            <TextBlock Grid.Row="0" Text="Name" Margin="0,0,0,8"/>
+            <TextBox Grid.Row="0" Grid.Column="1" x:Name="NameBox" Width="Auto" Margin="0,0,0,8"/>
+
+            <TextBlock Grid.Row="1" Text="Copy from" Margin="0,0,0,8"/>
+            <ComboBox Grid.Row="1" Grid.Column="1" x:Name="CopyBox" Margin="0,0,0,8" DisplayMemberPath="Label"
+                      SelectionChanged="Copy_Changed" ToolTip="Take a running client's current size and position"/>
+
+            <TextBlock Grid.Row="2" Text="Size" Margin="0,0,0,8"/>
+            <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBox x:Name="WidthBox" ToolTip="Width in pixels"/>
+                <TextBlock Text="×" Margin="0,0,8,0"/>
+                <TextBox x:Name="HeightBox" ToolTip="Height in pixels"/>
+                <TextBlock Text="px" Foreground="{StaticResource FgMuted}" Margin="0"/>
+            </StackPanel>
+
+            <TextBlock Grid.Row="3" Text="Position" Margin="0,0,0,8"/>
+            <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal" Margin="0,0,0,8">
+                <CheckBox x:Name="PositionBox" VerticalAlignment="Center" AutomationProperties.Name="Also set where it goes"
+                          Checked="Position_Changed" Unchecked="Position_Changed"/>
+                <TextBlock Text="Also set where it goes" Margin="8,0,0,0" Cursor="Hand"
+                           MouseLeftButtonUp="PositionLabel_Click"/>
+            </StackPanel>
+
+            <StackPanel Grid.Row="4" Grid.Column="1" x:Name="PositionRow" Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBlock Text="X" Margin="0,0,6,0"/>
+                <TextBox x:Name="XBox"/>
+                <TextBlock Text="Y" Margin="4,0,6,0"/>
+                <TextBox x:Name="YBox"/>
+            </StackPanel>
+        </Grid>
+        <TextBlock Style="{StaticResource Muted}" Text="Screen pixels, as Windows counts them across all monitors. Without a position, a window keeps its own spot."/>
+        <TextBlock x:Name="Error" Foreground="{StaticResource Danger}" Margin="0,8,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="Cancel" IsCancel="True"/>
+            <Button Content="Save" Style="{StaticResource PrimaryButton}" IsDefault="True" Click="Save_Click" Margin="0"/>
+        </StackPanel>
+    </StackPanel>
+</Window>
