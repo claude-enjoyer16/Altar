@@ -74,7 +74,7 @@ public partial class App : Application
 
         EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent, new RoutedEventHandler(DarkenTitleBar));
 
-        AltDrag = new Altar.Core.Tracking.AltDragHook(Data.Settings.AltDragEnabled);
+        AltDrag = new Altar.Core.Tracking.AltDragHook(Data.Settings.AltDragEnabled) { LiveResize = Data.Settings.AltDragLiveResize };
 
         try { Sessions.AdoptStillRunning(Data); }
         catch (Exception ex) { Altar.Core.Launching.AltarLog.Error($"Re-adopting running clients failed: {ex.Message}"); }

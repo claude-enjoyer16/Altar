@@ -55,6 +55,18 @@
 
             <Border Style="{StaticResource Card}">
                 <DockPanel>
+                    <CheckBox x:Name="LiveResizeBox" DockPanel.Dock="Right" VerticalAlignment="Center"
+                              AutomationProperties.Name="Live resize" Checked="LiveResize_Changed" Unchecked="LiveResize_Changed"/>
+                    <StackPanel>
+                        <TextBlock Text="Live resize with Ctrl + Alt + drag" FontWeight="SemiBold"/>
+                        <TextBlock Style="{StaticResource Muted}" Margin="0,2,12,0" TextWrapping="Wrap"
+                                   Text="Off: an outline shows the new size and the client resizes once when you let go. On: the client resizes while you drag, which can crash clients using the GPU plugin."/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <DockPanel>
                     <Button DockPanel.Dock="Right" Content="Open log" Margin="0" VerticalAlignment="Center" Click="OpenLog_Click"/>
                     <StackPanel>
                         <TextBlock Text="Log" FontWeight="SemiBold"/>

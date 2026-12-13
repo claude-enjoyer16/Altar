@@ -35,6 +35,14 @@ public sealed class AltDragHook : IDisposable
 
     public volatile bool Enabled;
 
+    public volatile bool LiveResize;
+
+    public const int OutlineThickness = 3;
+    private const int OutlineColor = 0xF26558;
+    private readonly IntPtr[] _bars = new IntPtr[4];
+    private WndProc? _barProc;
+    private bool _outlineShown;
+
     public event Action<IntPtr>? DragEnded;
 
     public AltDragHook(bool enabled)
@@ -55,6 +63,8 @@ public sealed class AltDragHook : IDisposable
         _proc = OnMouse;
         _hook = SetWindowsHookEx(WH_MOUSE_LL, _proc, GetModuleHandle(null), 0);
         if (_hook == IntPtr.Zero) AltarLog.Error($"Alt+drag: couldn't install mouse hook (error {Marshal.GetLastWin32Error()})");
+        try { CreateOutline(); }
+        catch (Exception ex) { AltarLog.Error($"Alt+drag: couldn't create resize outline ({ex.Message})"); }
         _started.Set();
         while (GetMessage(out var msg, IntPtr.Zero, 0, 0) > 0) { TranslateMessage(ref msg); DispatchMessage(ref msg); }
         if (_hook != IntPtr.Zero) UnhookWindowsHookEx(_hook);
@@ -92,8 +102,53 @@ public sealed class AltDragHook : IDisposable
         {
             AltarLog.Error($"Alt+drag: {ex.Message}");
             _dragWindow = IntPtr.Zero;
+            HideOutline();
         }
         return CallNextHookEx(IntPtr.Zero, code, wParam, lParam);
+    }
+
+    private bool UseOutline => !LiveResize && _bars[0] != IntPtr.Zero;
+
+    private void CreateOutline()
+    {
+        _barProc = DefWindowProc;
+        var wc = new WNDCLASSEX
+        {
+            cbSize = Marshal.SizeOf<WNDCLASSEX>(),
+            lpfnWndProc = _barProc,
+            hInstance = GetModuleHandle(null),
+            hbrBackground = CreateSolidBrush(OutlineColor),
+            lpszClassName = "Altar.ResizeOutline",
+        };
+        if (RegisterClassEx(ref wc) == 0) throw new InvalidOperationException($"RegisterClassEx error {Marshal.GetLastWin32Error()}");
+        for (var i = 0; i < _bars.Length; i++)
+        {
+            var h = CreateWindowEx(WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE | WS_EX_TRANSPARENT | WS_EX_LAYERED,
+                wc.lpszClassName, "", WS_POPUP, 0, 0, 1, 1, IntPtr.Zero, IntPtr.Zero, wc.hInstance, IntPtr.Zero);
+            if (h == IntPtr.Zero) throw new InvalidOperationException($"CreateWindowEx error {Marshal.GetLastWin32Error()}");
+            SetLayeredWindowAttributes(h, 0, 255, LWA_ALPHA);
+            _bars[i] = h;
+        }
+    }
+
+    private void ShowOutline(Rect r)
+    {
+        int t = OutlineThickness, w = r.Width, h = r.Height;
+        Place(_bars[0], r.Left, r.Top, w, t);
+        Place(_bars[1], r.Left, r.Bottom - t, w, t);
+        Place(_bars[2], r.Left, r.Top, t, h);
+        Place(_bars[3], r.Right - t, r.Top, t, h);
+        _outlineShown = true;
+
+        static void Place(IntPtr bar, int x, int y, int cx, int cy) =>
+            SetWindowPos(bar, HWND_TOPMOST, x, y, Math.Max(cx, 1), Math.Max(cy, 1), SWP_NOACTIVATE | SWP_SHOWWINDOW);
+    }
+
+    private void HideOutline()
+    {
+        if (!_outlineShown) return;
+        foreach (var bar in _bars) if (bar != IntPtr.Zero) ShowWindow(bar, SW_HIDE);
+        _outlineShown = false;
     }
 
     private void StartDrag(IntPtr hwnd, int downMsg, POINT pt, Rect rect)
@@ -120,6 +175,8 @@ public sealed class AltDragHook : IDisposable
                           : AltDragMath.SnapMove(r, _snapTargets, SnapThreshold);
         _latest = r;
 
+        if (_resizing && UseOutline) { ShowOutline(r); return; }
+
         if (++_eventCount % (_resizing ? ResizeRate : MoveRate) != 0) return;
         if (_lastSent is { } sent && !IsAt(_dragWindow, sent) &&
             System.Diagnostics.Stopwatch.GetTimestamp() - _lastSentAt < PendingTimeout) return;
@@ -139,7 +196,8 @@ public sealed class AltDragHook : IDisposable
 
     private void EndDrag()
     {
-        if (_lastSent != _latest) Send(_latest);
+        HideOutline();
+        if (_lastSent != _latest && !(_lastSent is null && _latest == _startRect)) Send(_latest);
         var window = _dragWindow;
         _dragWindow = IntPtr.Zero;
         try { DragEnded?.Invoke(window); } catch {  }
@@ -195,6 +253,10 @@ public sealed class AltDragHook : IDisposable
     private const int VK_SHIFT = 0x10, VK_LMENU = 0xA4, VK_RMENU = 0xA5, VK_LCONTROL = 0xA2, VK_RCONTROL = 0xA3;
     private const uint GA_ROOT = 2, KEYEVENTF_KEYUP = 2;
     private const uint SWP_NOSIZE = 0x1, SWP_NOZORDER = 0x4, SWP_NOACTIVATE = 0x10, SWP_ASYNCWINDOWPOS = 0x4000;
+    private const uint SWP_SHOWWINDOW = 0x40, WS_POPUP = 0x80000000, LWA_ALPHA = 2;
+    private const uint WS_EX_TOOLWINDOW = 0x80, WS_EX_TOPMOST = 0x8, WS_EX_NOACTIVATE = 0x08000000, WS_EX_TRANSPARENT = 0x20, WS_EX_LAYERED = 0x80000;
+    private const int SW_HIDE = 0;
+    private static readonly IntPtr HWND_TOPMOST = new(-1);
     private const int DWMWA_EXTENDED_FRAME_BOUNDS = 9, DWMWA_CLOAKED = 14;
 
     [StructLayout(LayoutKind.Sequential)] private struct POINT { public int X, Y; }
@@ -203,6 +265,14 @@ public sealed class AltDragHook : IDisposable
     [StructLayout(LayoutKind.Sequential)] private struct MSG { public IntPtr hwnd; public uint message; public IntPtr wParam, lParam; public uint time; public POINT pt; }
     [StructLayout(LayoutKind.Sequential)] private struct MONITORINFO { public int cbSize; public RECT rcMonitor, rcWork; public uint dwFlags; }
 
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct WNDCLASSEX
+    {
+        public int cbSize; public uint style; public WndProc lpfnWndProc; public int cbClsExtra, cbWndExtra;
+        public IntPtr hInstance, hIcon, hCursor, hbrBackground; public string? lpszMenuName; public string lpszClassName; public IntPtr hIconSm;
+    }
+
+    private delegate IntPtr WndProc(IntPtr h, uint msg, IntPtr w, IntPtr l);
     private delegate IntPtr HookProc(int code, IntPtr wParam, IntPtr lParam);
     private delegate bool EnumWindowsProc(IntPtr h, IntPtr l);
     private delegate bool MonitorEnumProc(IntPtr m, IntPtr hdc, IntPtr rect, IntPtr data);
@@ -229,5 +299,11 @@ public sealed class AltDragHook : IDisposable
     [DllImport("user32.dll")] private static extern bool EnumDisplayMonitors(IntPtr hdc, IntPtr clip, MonitorEnumProc f, IntPtr data);
     [DllImport("user32.dll")] private static extern bool GetMonitorInfo(IntPtr m, ref MONITORINFO mi);
     [DllImport("dwmapi.dll")] private static extern int DwmGetWindowAttribute(IntPtr h, int attr, out RECT value, int size);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)] private static extern ushort RegisterClassEx(ref WNDCLASSEX wc);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)] private static extern IntPtr CreateWindowEx(uint exStyle, string cls, string name, uint style, int x, int y, int w, int h, IntPtr parent, IntPtr menu, IntPtr inst, IntPtr param);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr DefWindowProc(IntPtr h, uint msg, IntPtr w, IntPtr l);
+    [DllImport("user32.dll")] private static extern bool SetLayeredWindowAttributes(IntPtr h, uint key, byte alpha, uint flags);
+    [DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr h, int cmd);
+    [DllImport("gdi32.dll")] private static extern IntPtr CreateSolidBrush(int color);
     [DllImport("dwmapi.dll")] private static extern int DwmGetWindowAttribute(IntPtr h, int attr, out int value, int size);
 }

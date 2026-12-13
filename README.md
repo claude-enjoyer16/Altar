@@ -16,6 +16,8 @@ A Windows launcher for running several Old School RuneScape accounts at once in
   you set a size (and optionally a position) per slot, or apply one to a running client.
 - **Ctrl + Alt + drag** moves a client window, Ctrl + Alt + right-drag resizes it, and holding
   Shift as well snaps to other windows and screen edges. Plain Alt + drag is left to RuneLite.
+  Resizing shows an outline and resizes the client once you let go (live resizing can crash clients
+  using the GPU plugin; it can be turned on in Settings).
 - **Crash and freeze detection**: frozen or crashed clients are marked, with a one-click relaunch.
 - **Profile copies**: a launcher can give each slot its own copy of a RuneLite profile, kept in a
   separate folder so your RuneLite profile list stays clean.

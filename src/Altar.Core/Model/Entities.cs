@@ -115,6 +115,8 @@ public sealed class Settings
 
     public bool AltDragEnabled { get; set; } = true;
 
+    public bool AltDragLiveResize { get; set; }
+
     public WindowPlacement? AltarWindow { get; set; }
 
     public bool AltarWindowMaximized { get; set; }

@@ -21,6 +21,7 @@ public partial class SettingsPage : UserControl
         DelayBox.Text = S.LaunchDelaySeconds.ToString();
         HangBox.Text = S.HangSeconds.ToString();
         LogPath.Text = AltarLog.FilePath;
+        LiveResizeBox.IsChecked = S.AltDragLiveResize;
         ShowPathStatus();
     }
 
@@ -95,5 +96,15 @@ public partial class SettingsPage : UserControl
         {
             MessageBox.Show(Window.GetWindow(this), ex.Message, "Open log", MessageBoxButton.OK, MessageBoxImage.Error);
         }
+    }
+
+    private void LiveResize_Changed(object sender, RoutedEventArgs e)
+    {
+        var on = LiveResizeBox.IsChecked == true;
+        if (on == S.AltDragLiveResize) return;
+        S.AltDragLiveResize = on;
+        App.Instance.AltDrag.LiveResize = on;
+        App.Instance.Save();
+        AltarLog.Info($"Ctrl+Alt+drag resize set to {(on ? "live" : "outline")}");
     }
 }
