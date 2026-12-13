@@ -22,6 +22,7 @@ public partial class SettingsPage : UserControl
         HangBox.Text = S.HangSeconds.ToString();
         LogPath.Text = AltarLog.FilePath;
         LiveResizeBox.IsChecked = S.AltDragLiveResize;
+        AccelOffBox.IsChecked = S.Java2DAccelerationOff;
         ShowPathStatus();
     }
 
@@ -106,5 +107,14 @@ public partial class SettingsPage : UserControl
         App.Instance.AltDrag.LiveResize = on;
         App.Instance.Save();
         AltarLog.Info($"Ctrl+Alt+drag resize set to {(on ? "live" : "outline")}");
+    }
+
+    private void AccelOff_Changed(object sender, RoutedEventArgs e)
+    {
+        var on = AccelOffBox.IsChecked == true;
+        if (on == S.Java2DAccelerationOff) return;
+        S.Java2DAccelerationOff = on;
+        App.Instance.Save();
+        AltarLog.Info($"Java 2D acceleration for new clients turned {(on ? "off" : "on (RuneLite's default)")}");
     }
 }

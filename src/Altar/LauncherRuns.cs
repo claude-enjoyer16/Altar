@@ -148,7 +148,7 @@ public sealed class LauncherRuns
             }
             else profileName = Data.ProfileOf(entry)!.Name;
 
-            using var process = ClientLaunch.StartLauncherClient(Data.Settings.RuneLitePath, account, profileName, proxy, home, entry.Scale);
+            using var process = ClientLaunch.StartLauncherClient(Data.Settings.RuneLitePath, account, profileName, proxy, home, entry.Scale, Data.Settings.Java2DAccelerationOff);
             _notes.Remove(entry);
             _ = Sessions.TrackAsync(new ClientSession
             {

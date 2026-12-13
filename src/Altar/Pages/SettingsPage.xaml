@@ -55,6 +55,18 @@
 
             <Border Style="{StaticResource Card}">
                 <DockPanel>
+                    <CheckBox x:Name="AccelOffBox" DockPanel.Dock="Right" VerticalAlignment="Center"
+                              AutomationProperties.Name="Turn off Java 2D acceleration" Checked="AccelOff_Changed" Unchecked="AccelOff_Changed"/>
+                    <StackPanel>
+                        <TextBlock Text="Turn off Java 2D acceleration" FontWeight="SemiBold"/>
+                        <TextBlock Style="{StaticResource Muted}" Margin="0,2,12,0" TextWrapping="Wrap"
+                                   Text="Launches RuneLite with --hw-accel=OFF: the sidebar, panels and tooltips are drawn without Direct3D, which can freeze or crash clients using the GPU plugin. The game itself is unaffected. Applies to clients launched after the change."/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <DockPanel>
                     <CheckBox x:Name="LiveResizeBox" DockPanel.Dock="Right" VerticalAlignment="Center"
                               AutomationProperties.Name="Live resize" Checked="LiveResize_Changed" Unchecked="LiveResize_Changed"/>
                     <StackPanel>

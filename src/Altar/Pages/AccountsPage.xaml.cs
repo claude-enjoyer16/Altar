@@ -100,7 +100,7 @@ public partial class AccountsPage : UserControl
         if (Selected is not { } account) return;
         try
         {
-            ClientLaunch.Start(Data.Settings.RuneLitePath, account, profileName: null);
+            ClientLaunch.Start(Data.Settings.RuneLitePath, account, profileName: null, java2DAccelOff: Data.Settings.Java2DAccelerationOff);
         }
         catch (Exception ex)
         {

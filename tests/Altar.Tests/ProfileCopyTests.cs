@@ -213,6 +213,27 @@ public class ScaleTests
     }
 
     [Fact]
+    public void Java2D_acceleration_off_is_a_launcher_option_only_when_asked()
+    {
+        var account = new Account { DisplayName = "alt1", CharacterId = "1", SessionId = "fake-session" };
+        var off = ClientLaunch.BuildStartInfo(@"C:\RL\RuneLite.exe", account, "p", 10801, null, 2, java2DAccelOff: true).ArgumentList;
+        Assert.Equal(new[] { "-J", "-DsocksProxyHost=127.0.0.1", "-J", "-DsocksProxyPort=10801", "--scale=2", "--hw-accel=OFF", "--profile=p" }, off);
+        Assert.DoesNotContain(ClientLaunch.BuildStartInfo(@"C:\RL\RuneLite.exe", account, "p").ArgumentList, a => a.StartsWith("--hw-accel"));
+    }
+
+    [Fact]
+    public void Java2D_acceleration_is_off_by_default_and_saved()
+    {
+        Assert.True(new Settings().Java2DAccelerationOff);
+        var path = Path.Combine(Directory.CreateTempSubdirectory("altar-accel-").FullName, "altar.json");
+        var store = new Altar.Core.Storage.DataStore(path, new Altar.Core.Storage.DpapiSecretProtector());
+        var data = new AltarData();
+        data.Settings.Java2DAccelerationOff = false;
+        store.Save(data);
+        Assert.False(store.Load().Settings.Java2DAccelerationOff);
+    }
+
+    [Fact]
     public void Scale_is_saved()
     {
         var dir = Directory.CreateTempSubdirectory("altar-scale-");

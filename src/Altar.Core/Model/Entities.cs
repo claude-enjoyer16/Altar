@@ -117,6 +117,8 @@ public sealed class Settings
 
     public bool AltDragLiveResize { get; set; }
 
+    public bool Java2DAccelerationOff { get; set; } = true;
+
     public WindowPlacement? AltarWindow { get; set; }
 
     public bool AltarWindowMaximized { get; set; }
