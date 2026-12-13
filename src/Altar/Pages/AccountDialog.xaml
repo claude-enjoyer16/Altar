@@ -6,6 +6,11 @@
         Background="{StaticResource BgMain}" FontFamily="Segoe UI" FontSize="13">
     <StackPanel Margin="20">
         <TextBlock x:Name="Heading" Style="{StaticResource PageTitle}"/>
+        <StackPanel x:Name="ReadRow" Margin="0,0,0,12">
+            <Button Content="Read from credentials file" HorizontalAlignment="Left" Margin="0" Click="ReadFile_Click"
+                    ToolTip="Fill the boxes from RuneLite's credentials.properties (written when RuneLite runs with --insecure-write-credentials)"/>
+            <TextBlock x:Name="ReadNote" Margin="0,6,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
+        </StackPanel>
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="130"/>
